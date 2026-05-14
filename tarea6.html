@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Python — Conceptos Generales</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #f5f4f0;
+      --ink: #1a1a18;
+      --accent: #e05a2b;
+      --muted: #8c8c84;
+      --border: #d6d4cc;
+      --code-bg: #eceae4;
+      --nav-w: 220px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.75;
+    }
+
+    /* ── BACK BUTTON ── */
+    .back-btn {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 2px;
+      background: var(--bg);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .back-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .back-btn svg { width: 13px; height: 13px; }
+
+    /* ── COVER ── */
+    #cover {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 10vh 10vw;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    #cover::before {
+      content: 'Python';
+      position: absolute;
+      right: -0.05em;
+      bottom: -0.2em;
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(100px, 22vw, 280px);
+      font-weight: 500;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--border);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+    .cover-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 2rem;
+    }
+    #cover h1 {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(2.4rem, 6vw, 5.5rem);
+      font-weight: 400;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      max-width: 780px;
+    }
+    #cover h1 span { color: var(--accent); }
+    .cover-meta {
+      margin-top: 2.5rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 500px;
+    }
+    .cover-scroll {
+      margin-top: 4rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cover-scroll::before {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 1px;
+      background: var(--muted);
+    }
+
+    /* ── LAYOUT ── */
+    .main-wrap {
+      display: flex;
+      align-items: flex-start;
+    }
+
+    /* ── SIDEBAR NAV ── */
+    nav#toc {
+      width: var(--nav-w);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 48px 28px 48px 36px;
+      border-right: 1px solid var(--border);
+    }
+    nav#toc .toc-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    nav#toc ol {
+      list-style: none;
+      counter-reset: toc-cnt;
+    }
+    nav#toc ol li {
+      counter-increment: toc-cnt;
+      margin-bottom: 2px;
+    }
+    nav#toc ol li a {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 0;
+      border-left: 2px solid transparent;
+      padding-left: 10px;
+      transition: color 0.2s, border-color 0.2s;
+      line-height: 1.3;
+    }
+    nav#toc ol li a::before {
+      content: counter(toc-cnt, decimal-leading-zero);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--border);
+      flex-shrink: 0;
+    }
+    nav#toc ol li a:hover,
+    nav#toc ol li a.active {
+      color: var(--ink);
+      border-left-color: var(--accent);
+    }
+
+    /* ── CONTENT ── */
+    .content {
+      flex: 1;
+      min-width: 0;
+      padding: 72px 8vw 120px 6vw;
+      max-width: 820px;
+    }
+
+    .section {
+      margin-bottom: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .section:first-child { border-top: none; }
+
+    .section-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .section h2 {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .section p {
+      font-size: 0.95rem;
+      color: #3a3a34;
+      margin-bottom: 16px;
+      max-width: 640px;
+    }
+
+    .section h3 {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin: 28px 0 10px;
+      color: var(--ink);
+    }
+
+    /* ── CODE BLOCKS ── */
+    pre {
+      background: var(--code-bg);
+      border-left: 3px solid var(--accent);
+      padding: 20px 24px;
+      border-radius: 2px;
+      overflow-x: auto;
+      margin: 16px 0 24px;
+    }
+    code {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+    p code, li code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 2px;
+    }
+
+    /* ── KEYWORD COLORS ── */
+    .kw  { color: #b84c28; font-style: italic; }
+    .fn  { color: #2a6e8c; }
+    .st  { color: #5a7a30; }
+    .cm  { color: var(--muted); }
+    .nm  { color: #6b5ba6; }
+
+    /* ── TABLES ── */
+    .tbl-wrap { overflow-x: auto; margin: 16px 0 24px; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+    th {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 10px 16px;
+      background: var(--code-bg);
+      border-bottom: 2px solid var(--border);
+    }
+    td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      color: #3a3a34;
+    }
+    td code { background: none; padding: 0; }
+    tr:last-child td { border-bottom: none; }
+
+    /* ── CALLOUT ── */
+    .note {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 14px 18px;
+      margin: 20px 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+      background: rgba(224,90,43,0.04);
+    }
+    .note strong { color: var(--ink); font-weight: 500; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 40px;
+      border-top: 1px solid var(--border);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: black;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    @media (max-width: 720px) {
+      nav#toc { display: none; }
+      .content { padding: 48px 6vw 80px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BACK BUTTON -->
+  <a href="index.html" class="back-btn">
+    <svg viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M11 6.5H2M2 6.5L6 2.5M2 6.5L6 10.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Portafolio
+  </a>
+
+  <!-- COVER -->
+  <section id="cover">
+    <p class="cover-label">Guía de referencia</p>
+    <h1>Conceptos<br>Generales de<br><span>Python</span></h1>
+    <p class="cover-meta">Una introducción estructurada al lenguaje de programación Python: sintaxis, tipos, estructuras de control, funciones y más.</p>
+    <p class="cover-scroll">Desplazarse para explorar</p>
+  </section>
+
+  <!-- MAIN -->
+  <div class="main-wrap">
+
+    <!-- SIDEBAR -->
+    <nav id="toc">
+      <p class="toc-title">Índice</p>
+      <ol>
+        <li><a href="#introduccion">Introducción</a></li>
+        <li><a href="#variables">Variables y Tipos</a></li>
+        <li><a href="#operadores">Operadores</a></li>
+        <li><a href="#control">Control de Flujo</a></li>
+        <li><a href="#funciones">Funciones</a></li>
+        <li><a href="#listas">Listas y Tuplas</a></li>
+        <li><a href="#diccionarios">Diccionarios</a></li>
+        <li><a href="#sets">Sets</a></li>
+        <li><a href="#clases">Clases y OOP</a></li>
+        <li><a href="#excepciones">Excepciones</a></li>
+        <li><a href="#modulos">Módulos</a></li>
+      </ol>
+    </nav>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+      <!-- 01 INTRODUCCIÓN -->
+      <div class="section" id="introduccion">
+        <p class="section-num">01 — Introducción</p>
+        <h2>¿Qué es Python?</h2>
+        <p>Python es un lenguaje de programación interpretado, de alto nivel y propósito general. Fue creado por Guido van Rossum y lanzado en 1991. Su filosofía de diseño enfatiza la legibilidad del código y una sintaxis que favorece la expresión clara.</p>
+        <p>Python es dinámicamente tipado y utiliza la indentación como bloque de código en lugar de llaves <code>{}</code>, lo cual lo hace visualmente limpio y fácil de aprender.</p>
+        <div class="note"><strong>Nota:</strong> Python 3 es la versión actual. Python 2 alcanzó su fin de vida en enero de 2020.</div>
+        <h3>Primer programa</h3>
+<pre><code><span class="cm"># El clásico "Hola Mundo"</span>
+<span class="fn">print</span>(<span class="st">"Hola, mundo"</span>)</code></pre>
+      </div>
+
+      <!-- 02 VARIABLES -->
+      <div class="section" id="variables">
+        <p class="section-num">02 — Variables y Tipos</p>
+        <h2>Variables y Tipos de Datos</h2>
+        <p>En Python no es necesario declarar el tipo de una variable. El intérprete lo infiere automáticamente en tiempo de ejecución.</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Tipo</th><th>Ejemplo</th><th>Descripción</th></tr></thead>
+            <tbody>
+              <tr><td><code>int</code></td><td><code>42</code></td><td>Número entero</td></tr>
+              <tr><td><code>float</code></td><td><code>3.14</code></td><td>Número decimal</td></tr>
+              <tr><td><code>str</code></td><td><code>"texto"</code></td><td>Cadena de caracteres</td></tr>
+              <tr><td><code>bool</code></td><td><code>True / False</code></td><td>Valor booleano</td></tr>
+              <tr><td><code>NoneType</code></td><td><code>None</code></td><td>Ausencia de valor</td></tr>
+            </tbody>
+          </table>
+        </div>
+<pre><code>nombre  = <span class="st">"Ana"</span>          <span class="cm"># str</span>
+edad    = <span class="nm">28</span>             <span class="cm"># int</span>
+altura  = <span class="nm">1.68</span>           <span class="cm"># float</span>
+activo  = <span class="kw">True</span>           <span class="cm"># bool</span>
+ninguno = <span class="kw">None</span>           <span class="cm"># NoneType</span>
+
+<span class="fn">print</span>(<span class="fn">type</span>(nombre))    <span class="cm"># &lt;class 'str'&gt;</span></code></pre>
+        <h3>F-Strings (Python 3.6+)</h3>
+<pre><code>saludo = <span class="st">f"Hola, {nombre}. Tienes {edad} años."</span>
+<span class="fn">print</span>(saludo)</code></pre>
+      </div>
+
+      <!-- 03 OPERADORES -->
+      <div class="section" id="operadores">
+        <p class="section-num">03 — Operadores</p>
+        <h2>Operadores</h2>
+        <h3>Aritméticos</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Operador</th><th>Descripción</th><th>Ejemplo</th></tr></thead>
+            <tbody>
+              <tr><td><code>+</code></td><td>Suma</td><td><code>5 + 3 → 8</code></td></tr>
+              <tr><td><code>-</code></td><td>Resta</td><td><code>5 - 3 → 2</code></td></tr>
+              <tr><td><code>*</code></td><td>Multiplicación</td><td><code>5 * 3 → 15</code></td></tr>
+              <tr><td><code>/</code></td><td>División</td><td><code>7 / 2 → 3.5</code></td></tr>
+              <tr><td><code>//</code></td><td>División entera</td><td><code>7 // 2 → 3</code></td></tr>
+              <tr><td><code>%</code></td><td>Módulo</td><td><code>7 % 2 → 1</code></td></tr>
+              <tr><td><code>**</code></td><td>Potencia</td><td><code>2 ** 8 → 256</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Comparación y lógicos</h3>
+<pre><code>x = <span class="nm">10</span>
+<span class="fn">print</span>(x &gt; <span class="nm">5</span> <span class="kw">and</span> x &lt; <span class="nm">20</span>)   <span class="cm"># True</span>
+<span class="fn">print</span>(x == <span class="nm">10</span> <span class="kw">or</span> x == <span class="nm">0</span>)   <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="kw">not</span> (x &gt; <span class="nm">100</span>))         <span class="cm"># True</span></code></pre>
+      </div>
+
+      <!-- 04 CONTROL DE FLUJO -->
+      <div class="section" id="control">
+        <p class="section-num">04 — Control de Flujo</p>
+        <h2>Control de Flujo</h2>
+        <h3>Condicionales</h3>
+<pre><code>nota = <span class="nm">75</span>
+
+<span class="kw">if</span> nota &gt;= <span class="nm">90</span>:
+    <span class="fn">print</span>(<span class="st">"Excelente"</span>)
+<span class="kw">elif</span> nota &gt;= <span class="nm">60</span>:
+    <span class="fn">print</span>(<span class="st">"Aprobado"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Reprobado"</span>)</code></pre>
+        <h3>Bucle for</h3>
+<pre><code>frutas = [<span class="st">"manzana"</span>, <span class="st">"uva"</span>, <span class="st">"naranja"</span>]
+
+<span class="kw">for</span> fruta <span class="kw">in</span> frutas:
+    <span class="fn">print</span>(fruta)
+
+<span class="cm"># Con range</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">6</span>):
+    <span class="fn">print</span>(i)   <span class="cm"># 1 2 3 4 5</span></code></pre>
+        <h3>Bucle while</h3>
+<pre><code>contador = <span class="nm">0</span>
+<span class="kw">while</span> contador &lt; <span class="nm">5</span>:
+    <span class="fn">print</span>(contador)
+    contador += <span class="nm">1</span></code></pre>
+        <h3>break / continue</h3>
+<pre><code><span class="kw">for</span> n <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">10</span>):
+    <span class="kw">if</span> n == <span class="nm">3</span>:
+        <span class="kw">continue</span>     <span class="cm"># omite el 3</span>
+    <span class="kw">if</span> n == <span class="nm">7</span>:
+        <span class="kw">break</span>        <span class="cm"># detiene en 7</span>
+    <span class="fn">print</span>(n)</code></pre>
+      </div>
+
+      <!-- 05 FUNCIONES -->
+      <div class="section" id="funciones">
+        <p class="section-num">05 — Funciones</p>
+        <h2>Funciones</h2>
+        <p>Las funciones se definen con la palabra clave <code>def</code>. Pueden recibir parámetros y devolver valores con <code>return</code>.</p>
+<pre><code><span class="kw">def</span> <span class="fn">saludar</span>(nombre, saludo=<span class="st">"Hola"</span>):
+    <span class="kw">return</span> <span class="st">f"{saludo}, {nombre}!"</span>
+
+<span class="fn">print</span>(<span class="fn">saludar</span>(<span class="st">"Luis"</span>))             <span class="cm"># Hola, Luis!</span>
+<span class="fn">print</span>(<span class="fn">saludar</span>(<span class="st">"Luis"</span>, <span class="st">"Buenos días"</span>))</code></pre>
+        <h3>*args y **kwargs</h3>
+<pre><code><span class="kw">def</span> <span class="fn">sumar</span>(*numeros):
+    <span class="kw">return</span> <span class="fn">sum</span>(numeros)
+
+<span class="fn">print</span>(<span class="fn">sumar</span>(<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>))   <span class="cm"># 10</span>
+
+<span class="kw">def</span> <span class="fn">presentar</span>(**datos):
+    <span class="kw">for</span> k, v <span class="kw">in</span> datos.<span class="fn">items</span>():
+        <span class="fn">print</span>(<span class="st">f"{k}: {v}"</span>)
+
+<span class="fn">presentar</span>(nombre=<span class="st">"Ana"</span>, edad=<span class="nm">28</span>)</code></pre>
+        <h3>Lambda</h3>
+<pre><code>doble = <span class="kw">lambda</span> x: x * <span class="nm">2</span>
+<span class="fn">print</span>(<span class="fn">doble</span>(<span class="nm">7</span>))   <span class="cm"># 14</span></code></pre>
+      </div>
+
+      <!-- 06 LISTAS -->
+      <div class="section" id="listas">
+        <p class="section-num">06 — Listas y Tuplas</p>
+        <h2>Listas y Tuplas</h2>
+        <h3>Listas (mutables)</h3>
+<pre><code>nums = [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>]
+nums.<span class="fn">append</span>(<span class="nm">6</span>)       <span class="cm"># [1, 2, 3, 4, 5, 6]</span>
+nums.<span class="fn">remove</span>(<span class="nm">3</span>)       <span class="cm"># [1, 2, 4, 5, 6]</span>
+nums.<span class="fn">sort</span>(reverse=<span class="kw">True</span>)
+
+<span class="cm"># Slicing</span>
+<span class="fn">print</span>(nums[<span class="nm">1</span>:<span class="nm">3</span>])     <span class="cm"># elementos 1 y 2</span>
+<span class="fn">print</span>(nums[:<span class="nm">:-1</span>])    <span class="cm"># lista invertida</span>
+
+<span class="cm"># List comprehension</span>
+cuadrados = [x**<span class="nm">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">6</span>)]
+<span class="cm"># [1, 4, 9, 16, 25]</span></code></pre>
+        <h3>Tuplas (inmutables)</h3>
+<pre><code>punto = (<span class="nm">10</span>, <span class="nm">20</span>)
+x, y = punto          <span class="cm"># unpacking</span>
+<span class="fn">print</span>(x, y)           <span class="cm"># 10 20</span></code></pre>
+      </div>
+
+      <!-- 07 DICCIONARIOS -->
+      <div class="section" id="diccionarios">
+        <p class="section-num">07 — Diccionarios</p>
+        <h2>Diccionarios</h2>
+        <p>Los diccionarios almacenan pares clave-valor. Las claves deben ser únicas e inmutables.</p>
+<pre><code>persona = {
+    <span class="st">"nombre"</span>: <span class="st">"Carlos"</span>,
+    <span class="st">"edad"</span>: <span class="nm">32</span>,
+    <span class="st">"activo"</span>: <span class="kw">True</span>
+}
+
+<span class="cm"># Acceso</span>
+<span class="fn">print</span>(persona[<span class="st">"nombre"</span>])          <span class="cm"># Carlos</span>
+<span class="fn">print</span>(persona.<span class="fn">get</span>(<span class="st">"email"</span>, <span class="st">"N/A"</span>)) <span class="cm"># N/A</span>
+
+<span class="cm"># Modificar / agregar</span>
+persona[<span class="st">"edad"</span>] = <span class="nm">33</span>
+persona[<span class="st">"email"</span>] = <span class="st">"carlos@mail.com"</span>
+
+<span class="cm"># Iterar</span>
+<span class="kw">for</span> clave, valor <span class="kw">in</span> persona.<span class="fn">items</span>():
+    <span class="fn">print</span>(<span class="st">f"{clave}: {valor}"</span>)
+
+<span class="cm"># Dict comprehension</span>
+cuadrados = {x: x**<span class="nm">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">5</span>)}</code></pre>
+      </div>
+
+      <!-- 08 SETS -->
+      <div class="section" id="sets">
+        <p class="section-num">08 — Sets</p>
+        <h2>Sets (Conjuntos)</h2>
+        <p>Un set es una colección desordenada de elementos únicos. Es útil para eliminar duplicados y realizar operaciones de conjuntos.</p>
+<pre><code>a = {<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>}
+b = {<span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>, <span class="nm">6</span>}
+
+<span class="fn">print</span>(a | b)   <span class="cm"># unión      → {1,2,3,4,5,6}</span>
+<span class="fn">print</span>(a &amp; b)   <span class="cm"># intersección → {3,4}</span>
+<span class="fn">print</span>(a - b)   <span class="cm"># diferencia  → {1,2}</span>
+<span class="fn">print</span>(a ^ b)   <span class="cm"># diferencia simétrica → {1,2,5,6}</span>
+
+<span class="cm"># Eliminar duplicados de una lista</span>
+nums = [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">3</span>, <span class="nm">4</span>]
+unicos = <span class="fn">list</span>(<span class="fn">set</span>(nums))   <span class="cm"># [1, 2, 3, 4]</span></code></pre>
+      </div>
+
+      <!-- 09 CLASES -->
+      <div class="section" id="clases">
+        <p class="section-num">09 — Clases y OOP</p>
+        <h2>Clases y Programación Orientada a Objetos</h2>
+<pre><code><span class="kw">class</span> <span class="fn">Animal</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, nombre, especie):
+        <span class="kw">self</span>.nombre  = nombre
+        <span class="kw">self</span>.especie = especie
+
+    <span class="kw">def</span> <span class="fn">describir</span>(<span class="kw">self</span>):
+        <span class="kw">return</span> <span class="st">f"{self.nombre} es un {self.especie}"</span>
+
+<span class="cm"># Herencia</span>
+<span class="kw">class</span> <span class="fn">Perro</span>(<span class="fn">Animal</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, nombre, raza):
+        <span class="fn">super</span>().__init__(nombre, <span class="st">"perro"</span>)
+        <span class="kw">self</span>.raza = raza
+
+    <span class="kw">def</span> <span class="fn">ladrar</span>(<span class="kw">self</span>):
+        <span class="kw">return</span> <span class="st">f"{self.nombre} dice: ¡Guau!"</span>
+
+mi_perro = <span class="fn">Perro</span>(<span class="st">"Rex"</span>, <span class="st">"Labrador"</span>)
+<span class="fn">print</span>(mi_perro.<span class="fn">describir</span>())
+<span class="fn">print</span>(mi_perro.<span class="fn">ladrar</span>())</code></pre>
+        <div class="note"><strong>Dunder methods:</strong> Los métodos como <code>__init__</code>, <code>__str__</code>, <code>__repr__</code> se conocen como "métodos mágicos" y permiten personalizar el comportamiento de los objetos.</div>
+      </div>
+
+      <!-- 10 EXCEPCIONES -->
+      <div class="section" id="excepciones">
+        <p class="section-num">10 — Excepciones</p>
+        <h2>Manejo de Excepciones</h2>
+        <p>Python usa bloques <code>try/except</code> para capturar errores en tiempo de ejecución sin interrumpir el programa.</p>
+<pre><code><span class="kw">try</span>:
+    resultado = <span class="nm">10</span> / <span class="nm">0</span>
+<span class="kw">except</span> <span class="fn">ZeroDivisionError</span>:
+    <span class="fn">print</span>(<span class="st">"Error: división por cero"</span>)
+<span class="kw">except</span> <span class="fn">Exception</span> <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="st">f"Error inesperado: {e}"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">f"Resultado: {resultado}"</span>)
+<span class="kw">finally</span>:
+    <span class="fn">print</span>(<span class="st">"Este bloque siempre se ejecuta"</span>)</code></pre>
+        <h3>Lanzar excepciones</h3>
+<pre><code><span class="kw">def</span> <span class="fn">dividir</span>(a, b):
+    <span class="kw">if</span> b == <span class="nm">0</span>:
+        <span class="kw">raise</span> <span class="fn">ValueError</span>(<span class="st">"El divisor no puede ser cero"</span>)
+    <span class="kw">return</span> a / b</code></pre>
+      </div>
+
+      <!-- 11 MÓDULOS -->
+      <div class="section" id="modulos">
+        <p class="section-num">11 — Módulos</p>
+        <h2>Módulos e Importaciones</h2>
+        <p>Python tiene una biblioteca estándar muy completa. Se puede extender con paquetes de terceros usando <code>pip</code>.</p>
+<pre><code><span class="cm"># Importar módulo completo</span>
+<span class="kw">import</span> math
+<span class="fn">print</span>(math.<span class="fn">sqrt</span>(<span class="nm">144</span>))   <span class="cm"># 12.0</span>
+
+<span class="cm"># Importar función específica</span>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime
+<span class="fn">print</span>(datetime.<span class="fn">now</span>())
+
+<span class="cm"># Alias</span>
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> pandas <span class="kw">as</span> pd</code></pre>
+        <h3>Módulos de la biblioteca estándar más usados</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Módulo</th><th>Uso</th></tr></thead>
+            <tbody>
+              <tr><td><code>os</code></td><td>Interacción con el sistema operativo</td></tr>
+              <tr><td><code>sys</code></td><td>Parámetros del intérprete</td></tr>
+              <tr><td><code>json</code></td><td>Serialización JSON</td></tr>
+              <tr><td><code>math</code></td><td>Operaciones matemáticas</td></tr>
+              <tr><td><code>datetime</code></td><td>Manejo de fechas y horas</td></tr>
+              <tr><td><code>random</code></td><td>Números aleatorios</td></tr>
+              <tr><td><code>re</code></td><td>Expresiones regulares</td></tr>
+              <tr><td><code>pathlib</code></td><td>Manejo de rutas de archivos</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note"><strong>pip:</strong> Para instalar paquetes externos usa <code>pip install nombre-paquete</code> en la terminal.</div>
+      </div>
+
+    </main>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+    <p><strong>🏫 Escuela:</strong> Centro de Bachillerato Tecnológico Industrial y de Servicios 144</p>
+    <div class="footer-line"></div>
+    <p><strong>📚 Especialidad:</strong> Inteligencia Artificial</p>
+    <p><strong>✏️ Alumno:</strong> Kevin Bladimir Juarez Palacios</p>
+    <p style="margin-top:14px; font-size:.72rem; opacity:.35;">© 2026 · Cultura Digital 2 · Tarea 06 — Conceptos generales de python</p>
+  </div>
+</footer>
+
+  <script>
+    // Active nav link on scroll
+    const sections = document.querySelectorAll('.section[id]');
+    const links = document.querySelectorAll('nav#toc a');
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          links.forEach(l => l.classList.remove('active'));
+          const active = document.querySelector(`nav#toc a[href="#${entry.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+
+    sections.forEach(s => observer.observe(s));
+  </script>
+
+</body>
+</html>
